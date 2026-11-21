@@ -37,41 +37,48 @@ function Pomar() {
   );
 }
 
-function Urso({ x, cor, barriga, simbolo }: { x: number; cor: string; barriga: string; simbolo: React.ReactNode }) {
+/* Ursinho original (pelúcia genérica com laço) */
+function Ursinho({ x, y, cor, focinho, laco }: { x: number; y: number; cor: string; focinho: string; laco: string }) {
   return (
-    <g transform={`translate(${x} 18)`}>
-      <circle cx="-18" cy="8" r="9" fill={cor} /><circle cx="18" cy="8" r="9" fill={cor} />
-      <circle cx="-18" cy="8" r="4.5" fill={barriga} /><circle cx="18" cy="8" r="4.5" fill={barriga} />
-      <ellipse cx="0" cy="68" rx="24" ry="28" fill={cor} />
-      <ellipse cx="0" cy="70" rx="15" ry="17" fill={barriga} />
-      <circle cx="0" cy="26" r="22" fill={cor} />
-      <ellipse cx="0" cy="33" rx="10" ry="7.5" fill={barriga} />
-      <circle cx="-8" cy="22" r="2.6" fill="#2B1B3A" /><circle cx="8" cy="22" r="2.6" fill="#2B1B3A" />
-      <path d="M-3 30 h6 l-3 3.5 z" fill="#2B1B3A" />
-      <path d="M-4 36 q4 3 8 0" stroke="#2B1B3A" strokeWidth="1.5" fill="none" />
-      <g transform="translate(0 70)">{simbolo}</g>
+    <g transform={`translate(${x} ${y})`}>
+      <circle cx="-15" cy="-14" r="8" fill={cor} /><circle cx="15" cy="-14" r="8" fill={cor} />
+      <circle cx="-15" cy="-14" r="4" fill={focinho} /><circle cx="15" cy="-14" r="4" fill={focinho} />
+      <ellipse cx="0" cy="30" rx="20" ry="18" fill={cor} />
+      <circle cx="0" cy="0" r="20" fill={cor} />
+      <ellipse cx="0" cy="6" rx="9" ry="7" fill={focinho} />
+      <circle cx="-7" cy="-4" r="2.3" fill="#3A2A44" /><circle cx="7" cy="-4" r="2.3" fill="#3A2A44" />
+      <ellipse cx="0" cy="3.5" rx="3" ry="2.2" fill="#3A2A44" />
+      <path d="M-3 8 q3 3 6 0" stroke="#3A2A44" strokeWidth="1.4" fill="none" />
+      <circle cx="-12" cy="5" r="3" fill="#F9A8C9" opacity=".7" /><circle cx="12" cy="5" r="3" fill="#F9A8C9" opacity=".7" />
+      <path d="M0 18 l-9 -5 v10 z M0 18 l9 -5 v10 z" fill={laco} /><circle cx="0" cy="18" r="2.5" fill={laco} />
+    </g>
+  );
+}
+
+function Nuvem({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} fill="#FFFFFF">
+      <circle cx="-10" cy="2" r="8" /><circle cx="2" cy="-3" r="11" /><circle cx="14" cy="3" r="7" />
+      <rect x="-18" y="2" width="38" height="9" rx="4.5" />
     </g>
   );
 }
 
 function Ursinhos() {
-  const arco = (
-    <g fill="none" strokeWidth="2.4">
-      <path d="M-9 4 a9 9 0 0 1 18 0" stroke="#E5484D" /><path d="M-6.5 4 a6.5 6.5 0 0 1 13 0" stroke="#F5B731" />
-      <path d="M-4 4 a4 4 0 0 1 8 0" stroke="#3FA7D6" />
-    </g>
-  );
-  const sol = <g><circle r="5" fill="#F59E0B" />{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <rect key={a} x="-1" y="-10" width="2" height="4" fill="#F59E0B" transform={`rotate(${a})`} />)}</g>;
-  const coracao = <path d="M0 7 C -12 -2 -6 -10 0 -4 C 6 -10 12 -2 0 7 z" fill="#E5484D" />;
-  const nuvem = <g fill="#5B8BD9"><circle cx="-4" cy="0" r="4" /><circle cx="3" cy="-1" r="5" /><circle cx="7" cy="2" r="3" /><rect x="-8" y="0" width="17" height="4" rx="2" /><path d="M-2 5 v4 M2 5 v5 M6 5 v3" stroke="#5B8BD9" strokeWidth="1.3" /></g>;
+  const cores = ["#F47C9B", "#F9B54C", "#F7DC6F", "#7ED6A5", "#79B8F3", "#B49BF0"];
   return (
     <svg viewBox="0 0 220 120" className="h-full w-full" aria-hidden>
-      <path d="M10 118 a100 70 0 0 1 200 0" fill="none" stroke="#F9C6D9" strokeWidth="8" opacity=".6" />
-      <path d="M22 118 a88 60 0 0 1 176 0" fill="none" stroke="#FCE7A6" strokeWidth="8" opacity=".6" />
-      <Urso x={40} cor="#F5A3C7" barriga="#FDE2EE" simbolo={arco} />
-      <Urso x={92} cor="#B07A4E" barriga="#E9C9A6" simbolo={coracao} />
-      <Urso x={144} cor="#F7C948" barriga="#FFF1BE" simbolo={sol} />
-      <Urso x={192} cor="#7FA7E0" barriga="#D6E4F7" simbolo={nuvem} />
+      {cores.map((c, i) => (
+        <path key={c} d={`M${30 + i * 7} 118 a${80 - i * 7} ${78 - i * 7} 0 0 1 ${160 - i * 14} 0`} fill="none" stroke={c} strokeWidth="7" />
+      ))}
+      <Nuvem x={34} y={104} /><Nuvem x={186} y={104} />
+      <Nuvem x={186} y={28} s={0.6} />
+      <Ursinho x={110} y={70} cor="#C99A6E" focinho="#F2DDC4" laco="#F47C9B" />
+      <path d="M40 30 C 30 20 34 12 40 18 C 46 12 50 20 40 30 z" fill="#F47C9B" />
+      <path d="M70 18 C 64 12 66 7 70 11 C 74 7 76 12 70 18 z" fill="#F9B54C" />
+      {[[150, 14], [24, 60], [200, 62]].map(([x, y]) => (
+        <path key={`${x}`} d={`M${x} ${(y ?? 0) - 5} l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5 z`} fill="#F7DC6F" />
+      ))}
     </svg>
   );
 }
@@ -89,22 +96,27 @@ function Abstrato() {
   );
 }
 
+/* Armadura: placas metálicas vermelho e dourado com núcleo de energia (formas abstratas) */
 function Ferro() {
+  const hex = (x: number, y: number, r: number) =>
+    Array.from({ length: 6 }, (_, i) => {
+      const a = (Math.PI / 3) * i + Math.PI / 6;
+      return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`;
+    }).join(" ");
   return (
     <svg viewBox="0 0 200 120" className="h-full w-full" aria-hidden>
       <defs>
-        <radialGradient id="reator"><stop offset="0" stopColor="#E6FBFF" /><stop offset=".5" stopColor="#7FE3F5" /><stop offset="1" stopColor="#1E8BA8" stopOpacity="0" /></radialGradient>
+        <radialGradient id="nucleo"><stop offset="0" stopColor="#FFFFFF" /><stop offset=".45" stopColor="#8EE9F8" /><stop offset="1" stopColor="#1E8BA8" stopOpacity="0" /></radialGradient>
+        <linearGradient id="ouro" x1="0" x2="1"><stop offset="0" stopColor="#F3CF6B" /><stop offset="1" stopColor="#B8862A" /></linearGradient>
       </defs>
-      <circle cx="160" cy="70" r="30" fill="url(#reator)" />
-      <circle cx="160" cy="70" r="14" fill="none" stroke="#BFF3FB" strokeWidth="3" />
-      <g transform="translate(70 8)">
-        <path d="M0 10 Q30 -8 60 10 L64 60 Q60 92 30 104 Q0 92 -4 60 Z" fill="#B3171D" />
-        <path d="M10 26 Q30 18 50 26 L52 58 Q48 80 30 88 Q12 80 8 58 Z" fill="#E8B54A" />
-        <path d="M14 42 L27 46 L27 50 L13 48 Z M46 42 L33 46 L33 50 L47 48 Z" fill="#E6FBFF" />
-        <path d="M22 70 H38 M24 76 H36" stroke="#8A5A12" strokeWidth="2" />
-        <path d="M30 26 V40" stroke="#B88520" strokeWidth="1.5" />
-      </g>
-      <path d="M10 110 L40 80 M20 116 L60 76" stroke="#E8B54A" strokeWidth="2" opacity=".5" />
+      {[[40, 40, 22], [78, 62, 22], [40, 84, 22], [116, 40, 22], [116, 84, 22]].map(([x, y, r], i) => (
+        <polygon key={i} points={hex(x!, y!, r!)} fill={i % 2 ? "url(#ouro)" : "#B3171D"} stroke="#1A1A1A" strokeWidth="2" />
+      ))}
+      <circle cx="160" cy="62" r="34" fill="url(#nucleo)" />
+      <circle cx="160" cy="62" r="16" fill="none" stroke="#DFF9FD" strokeWidth="3" />
+      <circle cx="160" cy="62" r="24" fill="none" stroke="url(#ouro)" strokeWidth="3" strokeDasharray="6 4" />
+      <path d="M6 112 H70 L82 100 H130" stroke="#E8B54A" strokeWidth="2" fill="none" opacity=".7" />
+      {[30, 50, 70].map((x) => <circle key={x} cx={x} cy="112" r="2" fill="#E8B54A" />)}
     </svg>
   );
 }

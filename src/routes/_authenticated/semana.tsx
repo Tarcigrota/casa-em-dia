@@ -35,7 +35,9 @@ function Semana() {
   const recarregar = () => qc.invalidateQueries({ queryKey: ["tarefas"] });
 
   async function mover(id: string, dia: string) {
-    await supabase.from("tarefas").update({ dia }).eq("id", id);
+    if (tarefas.find((t) => t.id === id)?.dia === dia) return;
+    const { error } = await supabase.from("tarefas").update({ dia }).eq("id", id);
+    if (error) toast.error("Não foi possível mover.");
     recarregar();
   }
   async function alternar(t: Tarefa) {
@@ -47,11 +49,15 @@ function Semana() {
     const { data: u } = await supabase.auth.getUser();
     const { data } = await supabase.from("tarefas").select("*").gte("dia", de).lte("dia", somaDias(de, 6)).eq("user_id", u.user?.id ?? "");
     if (!data?.length) return void toast.info("A semana anterior não tem tarefas suas.");
+    // Evita duplicar se o botão for clicado mais de uma vez
+    const jaExiste = new Set(tarefas.map((t) => `${t.dia}|${t.titulo}`));
+    const novas = data.filter((t) => !jaExiste.has(`${somaDias(t.dia, 7)}|${t.titulo}`));
+    if (!novas.length) return void toast.info("Essas tarefas já foram copiadas para esta semana.");
     const { error } = await supabase.from("tarefas").insert(
-      data.map((t) => ({ titulo: t.titulo, dia: somaDias(t.dia, 7), horario: t.horario, prioridade: t.prioridade, compartilhado: t.compartilhado })),
+      novas.map((t) => ({ titulo: t.titulo, dia: somaDias(t.dia, 7), horario: t.horario, prioridade: t.prioridade, compartilhado: t.compartilhado })),
     );
     if (error) return void toast.error("Erro ao copiar.");
-    toast.success(`${data.length} tarefa(s) copiada(s).`);
+    toast.success(`${novas.length} tarefa(s) copiada(s).`);
     recarregar();
   }
   async function salvar() {
