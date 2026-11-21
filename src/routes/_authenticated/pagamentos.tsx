@@ -41,19 +41,19 @@ function Pagamentos() {
 
   async function mover(id: string, data: string) {
     const { error } = await supabase.from("pagamentos").update({ vencimento: data }).eq("id", id);
-    if (error) return toast.error("Não foi possível mover.");
+    if (error) return void toast.error("Não foi possível mover.");
     toast.success(`Vencimento movido para ${fmt(data)}`);
     recarregar();
   }
 
   async function salvar() {
-    if (!form?.nome || !form.vencimento) return toast.error("Preencha nome e vencimento.");
+    if (!form?.nome || !form.vencimento) return void toast.error("Preencha nome e vencimento.");
     const dados = {
       nome: form.nome, valor: Number(form.valor ?? 0), vencimento: form.vencimento, categoria: form.categoria ?? "Casa",
       recorrencia: form.recorrencia ?? "unica", status: form.status ?? "pendente", observacao: form.observacao ?? null, compartilhado: form.compartilhado ?? false,
     };
     const { error } = form.id ? await supabase.from("pagamentos").update(dados).eq("id", form.id) : await supabase.from("pagamentos").insert(dados);
-    if (error) return toast.error("Erro ao salvar.");
+    if (error) return void toast.error("Erro ao salvar.");
     // Recorrente pago: cria o próximo automaticamente
     if (form.id && dados.status === "pago" && dados.recorrencia !== "unica") {
       const prox = iso(dados.recorrencia === "mensal" ? addMonths(parseISO(dados.vencimento), 1) : addYears(parseISO(dados.vencimento), 1));

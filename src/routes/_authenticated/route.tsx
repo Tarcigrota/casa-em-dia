@@ -32,14 +32,14 @@ function Layout() {
   const nav = useNavigate();
 
   useEffect(() => {
-    document.documentElement.dataset.theme = tema;
+    document.documentElement.dataset["theme"] = tema;
   }, [tema]);
 
   async function sair() {
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
-    delete document.documentElement.dataset.theme;
+    delete document.documentElement.dataset["theme"];
     nav({ to: "/auth", replace: true });
   }
 
