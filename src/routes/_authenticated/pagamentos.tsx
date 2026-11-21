@@ -40,7 +40,6 @@ function Pagamentos() {
   const recarregar = () => qc.invalidateQueries({ queryKey: ["pagamentos"] });
 
   async function mover(id: string, data: string) {
-    if (pags.find((p) => p.id === id)?.vencimento === data) return;
     const { error } = await supabase.from("pagamentos").update({ vencimento: data }).eq("id", id);
     if (error) return void toast.error("Não foi possível mover.");
     toast.success(`Vencimento movido para ${fmt(data)}`);
@@ -49,7 +48,6 @@ function Pagamentos() {
 
   async function salvar() {
     if (!form?.nome || !form.vencimento) return void toast.error("Preencha nome e vencimento.");
-    if (form.valor !== undefined && (Number.isNaN(Number(form.valor)) || Number(form.valor) < 0)) return void toast.error("Valor inválido.");
     const dados = {
       nome: form.nome, valor: Number(form.valor ?? 0), vencimento: form.vencimento, categoria: form.categoria ?? "Casa",
       recorrencia: form.recorrencia ?? "unica", status: form.status ?? "pendente", observacao: form.observacao ?? null, compartilhado: form.compartilhado ?? false,
@@ -134,7 +132,7 @@ function Pagamentos() {
             <div className="space-y-3">
               <div><Label>Nome</Label><Input className="h-12" value={form.nome ?? ""} onChange={(e) => setForm({ ...form, nome: e.target.value })} /></div>
               <div className="grid grid-cols-2 gap-2">
-                <div><Label>Valor (R$)</Label><Input className="h-12" type="number" inputMode="decimal" step="0.01" value={form.valor ?? ""} onChange={(e) => { const { valor: _v, ...resto } = form; setForm(e.target.value === "" ? resto : { ...form, valor: Number(e.target.value) }); }} /></div>
+                <div><Label>Valor (R$)</Label><Input className="h-12" type="number" inputMode="decimal" step="0.01" value={form.valor ?? ""} onChange={(e) => setForm({ ...form, valor: Number(e.target.value) })} /></div>
                 <div><Label>Vencimento</Label><Input className="h-12" type="date" value={form.vencimento ?? ""} onChange={(e) => setForm({ ...form, vencimento: e.target.value })} /></div>
               </div>
               <div className="grid grid-cols-2 gap-2">

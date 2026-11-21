@@ -1,54 +1,104 @@
 # Casa em Dia
 
-App web (mobile first) de organização da casa para 2 moradores: pagamentos, agenda semanal, atividades do mês e lembretes por e-mail.
+Crie um aplicativo web responsivo (mobile first) chamado "Casa em Dia", de organização pessoal para 2 moradores de uma casa, de uso doméstico, em português do Brasil. Use React + Tailwind. Para login e banco de dados, use Supabase (Auth e Postgres), com segurança por linha (RLS) para que cada usuário veja só os seus dados e os itens marcados como "compartilhado".
 
-Feito com TanStack Start (React) + Tailwind, rodando no Lovable Cloud (Supabase: Auth + Postgres com RLS).
 
-## O que já está pronto
 
-- Login por e-mail e senha, sem cadastro público, e botão "Sair" em todas as telas.
-- 4 temas, 2 por morador (Pomar / Ursinhos & Arco-íris para o morador 1; Abstrato / Armadura para o morador 2). A escolha fica salva no perfil.
-- Painel com resumo do dia, lembretes em 3 níveis (vencido, vence hoje, em até 3 dias) e atalhos.
-- Pagamentos em calendário mensal com arrastar e soltar (no celular: segure e arraste), cores por status e totais do mês.
-- Agenda semanal com prioridade, horário, concluída, arrastar entre dias e "copiar semana anterior".
-- Atividades do mês por categoria (cultural, ao ar livre, em casa), com "Outros" livre e opção de compartilhar.
-- Lembretes por e-mail: tabela `lembretes` (garante 1 envio por item/nível/data) e `preferencias_aviso` por usuário.
-- Envio diário automático às 08h07 (horário de Brasília), agendado no banco (pg_cron), sem precisar abrir o app.
+## 1. Login e logout
 
-> Observação técnica: em vez de uma Edge Function, o envio roda numa rota do servidor do app
-> (`/api/public/jobs/lembretes`), protegida por um segredo e chamada pelo pg_cron. O efeito é o mesmo.
+- Tela de login com e-mail e senha. Sem cadastro público: desative o signup e use 2 usuários fixos criados por mim no painel do Supabase. Botão "Sair" visível em todas as telas.
 
-## Configuração (uma vez só)
+- Cada usuário escolhe entre 2 temas, com troca nas configurações. A escolha fica salva no perfil.
 
-### 1. Desativar o cadastro público
-Lovable → seu projeto → **Cloud → Users → Auth settings**: deixe ativo só o login por e-mail e **desligue "Allow new users to sign up"**.
+  - Usuário 1: (A) "Pomar": laranja, folhas, frutas, frescor. (B) "Ursinhos Carinhosos": cores do desenho e os personagens principais, em ilustrações SVG desenhadas no próprio app.
 
-### 2. Criar os 2 usuários
-Lovable → **Cloud → Users → Add user**, informando e-mail e senha de cada um (marque como confirmado, se a opção aparecer).
+  - Usuário 2: (A) "Abstrato": verde, branco e preto, com formas abstratas sutis. (B) "Homem de Ferro": vermelho, dourado e preto, com o visual do personagem em ilustrações e formas SVG desenhadas no próprio app.
 
-- O **primeiro usuário criado** vira o **morador 1** (temas Pomar / Ursinhos & Arco-íris).
-- O **segundo** vira o **morador 2** (temas Abstrato / Armadura).
+- Os temas mudam só cores, ícones, ilustrações e ornamentos. Layout e funções são iguais.
 
-O perfil e as preferências de aviso são criados sozinhos. O nome pode ser trocado em **Ajustes**.
 
-### 3. Conectar o e-mail (Resend)
-1. Crie uma conta em resend.com e gere uma API key.
-2. No Lovable, conecte o **Resend** (Connectors) ou adicione o segredo `RESEND_API_KEY` em **Cloud → Secrets**.
-3. Opcional, mas recomendado: verifique um domínio seu no Resend e crie o segredo `RESEND_FROM`
-   (ex.: `Casa em Dia <avisos@seudominio.com.br>`).
 
-**Importante:** sem domínio verificado, o Resend só entrega e-mails para o endereço dono da conta do Resend.
-Para que os 2 moradores recebam, verifique um domínio (passo 3.3).
+## 2. Painel de controle (home)
 
-Enquanto a chave não existir, a tela **Ajustes** mostra em vermelho que o e-mail não está conectado, e nada é enviado.
+- Resumo do dia: atividades de hoje, pagamentos dos próximos 7 dias e pagamentos vencidos, em destaque.
 
-### 4. Publicar
-Clique em **Publish** no Lovable. O agendamento diário chama o endereço publicado do app.
+- Cartão "Lembretes" com 3 níveis: vence hoje, vence em até 3 dias, vencido.
 
-## Desenvolvimento local
+- Atalhos para Pagamentos, Semana e Atividades do mês.
+
+- Menu inferior no celular.
+
+
+
+## 3. Calendário de pagamentos
+
+- Visão mensal. Cada pagamento tem: nome, valor, vencimento, categoria, recorrência (única, mensal, anual), status (pendente, pago, atrasado) e observação.
+
+- Arrastar e soltar um pagamento para outra data atualiza o vencimento (funcione também no celular).
+
+- Cores por status e total do mês no topo.
+
+
+
+## 4. Agenda semanal
+
+- Grade de segunda a domingo com tarefas por dia, prioridade, horário opcional e marcação de concluída.
+
+- Arrastar tarefas entre dias.
+
+- Botão "copiar semana anterior".
+
+
+
+## 5. Calendário mensal de atividades
+
+Os usuários agendam atividades escolhendo categoria e opção, com campo livre em "Outros":
+
+- Programas culturais: Cinema, Museu, Teatro, Show musical, Outros.
+
+- Ao ar livre: Trilha, Cachoeira, Praia, Acampar, Outros.
+
+- Em casa: Churrasco com banho de mangueira; Jogos interativos (Uno, Banco Imobiliário, quebra-cabeça); Jogos em equipe (baralho, dominó, mímica); Outros.
+
+Cada categoria tem cor e ícone. Cada atividade tem data, horário, local, observação e a opção "compartilhar com o outro usuário".
+
+
+
+## 6. Lembretes por e-mail
+
+- Crie uma tabela "lembretes" com status de envio, para nunca mandar o mesmo aviso duas vezes, e uma tabela de preferências de aviso por usuário.
+
+- Crie uma Edge Function do Supabase que envia e-mails de pagamentos e atividades: 3 dias antes, no dia e quando vencido. Use o Resend para o envio, com a chave guardada como segredo.
+
+- Agende a função para rodar 1 vez por dia (pg_cron), sem precisar abrir o app.
+
+- Não simule envio. Em Configurações, mostre claramente se o e-mail ainda não está conectado.
+
+
+
+## Regras gerais
+
+- Visual limpo, botões grandes, fácil de usar no celular.
+
+- Código simples e organizado, com instruções curtas de configuração no final, incluindo como criar os 2 usuários.
+
+This project was built with [Lovable](https://lovable.dev).
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/14d72ded-9fd9-4c38-9e52-7ab6654556e9).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
+git clone <this-repository-url>
+cd <repository-name>
 npm i
 npm run dev
-npm test
 ```

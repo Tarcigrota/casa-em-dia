@@ -28,7 +28,6 @@ function Atividades() {
   const qc = useQueryClient();
   const [mes, setMes] = useState(() => startOfMonth(new Date()));
   const [form, setForm] = useState<Partial<Atividade> | null>(null);
-  const [diaSel, setDiaSel] = useState<string | null>(null);
   const de = iso(startOfMonth(mes));
   const { data: ativs = [] } = useAtividades(de, iso(endOfMonth(mes)));
   const dias = eachDayOfInterval({ start: startOfWeek(mes, { weekStartsOn: 1 }), end: endOfWeek(endOfMonth(mes), { weekStartsOn: 1 }) });
@@ -74,7 +73,7 @@ function Atividades() {
           const id = iso(d);
           const doDia = ativs.filter((a) => a.data === id);
           return (
-            <button key={id} onClick={() => (doDia.length ? setDiaSel(diaSel === id ? null : id) : novo(id))} className={cn("min-h-16 rounded-xl border border-border bg-card p-1 text-left", d.getMonth() !== mes.getMonth() && "opacity-40", id === hoje && "border-2 border-primary", diaSel === id && "ring-2 ring-primary")}>
+            <button key={id} onClick={() => (doDia[0] ? setForm(doDia[0]) : novo(id))} className={cn("min-h-16 rounded-xl border border-border bg-card p-1 text-left", d.getMonth() !== mes.getMonth() && "opacity-40", id === hoje && "border-2 border-primary")}>
               <span className="text-xs font-bold">{d.getDate()}</span>
               <div className="mt-1 flex flex-wrap gap-0.5">
                 {doDia.map((a) => {
@@ -88,17 +87,9 @@ function Atividades() {
       </div>
 
       <Cartao className="mt-4">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="font-bold">{diaSel ? `Dia ${fmt(diaSel)}` : "Neste mês"}</h2>
-          {diaSel && (
-            <div className="flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setDiaSel(null)}>Ver mês</Button>
-              <Button size="sm" onClick={() => novo(diaSel)}><Plus /> Neste dia</Button>
-            </div>
-          )}
-        </div>
+        <h2 className="mb-2 font-bold">Neste mês</h2>
         {ativs.length === 0 && <p className="text-muted-foreground">Nenhuma atividade agendada.</p>}
-        {ativs.filter((a) => !diaSel || a.data === diaSel).map((a) => {
+        {ativs.map((a) => {
           const c = CATEGORIAS[a.categoria as Categoria];
           return (
             <button key={a.id} onClick={() => setForm(a)} className="mb-2 flex w-full items-center gap-3 rounded-xl bg-muted p-3 text-left">
