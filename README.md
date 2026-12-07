@@ -1,104 +1,63 @@
 # Casa em Dia
 
-Crie um aplicativo web responsivo (mobile first) chamado "Casa em Dia", de organização pessoal para 2 moradores de uma casa, de uso doméstico, em português do Brasil. Use React + Tailwind. Para login e banco de dados, use Supabase (Auth e Postgres), com segurança por linha (RLS) para que cada usuário veja só os seus dados e os itens marcados como "compartilhado".
+**Contas, tarefas e programas da casa num só lugar, para duas pessoas que dividem a rotina.**
 
+> Projeto do [TEMPO+](https://tempomais.com.br) — Mais tempo para o que importa.
 
+---
 
-## 1. Login e logout
+## O problema
 
-- Tela de login com e-mail e senha. Sem cadastro público: desative o signup e use 2 usuários fixos criados por mim no painel do Supabase. Botão "Sair" visível em todas as telas.
+Numa casa, as contas vencem em datas diferentes, as tarefas da semana ficam espalhadas em conversas e o passeio do fim de semana nunca sai do "vamos marcar".
 
-- Cada usuário escolhe entre 2 temas, com troca nas configurações. A escolha fica salva no perfil.
+Quem divide a casa acaba cobrando, lembrando e anotando tudo de cabeça.
 
-  - Usuário 1: (A) "Pomar": laranja, folhas, frutas, frescor. (B) "Ursinhos Carinhosos": cores do desenho e os personagens principais, em ilustrações SVG desenhadas no próprio app.
+## A solução
 
-  - Usuário 2: (A) "Abstrato": verde, branco e preto, com formas abstratas sutis. (B) "Homem de Ferro": vermelho, dourado e preto, com o visual do personagem em ilustrações e formas SVG desenhadas no próprio app.
+Um app de celular simples, feito para dois moradores:
 
-- Os temas mudam só cores, ícones, ilustrações e ornamentos. Layout e funções são iguais.
+- **Painel do dia** — o que vence hoje, o que vence nos próximos 7 dias e o que já atrasou, logo na abertura.
+- **Pagamentos** — calendário mensal com valor, categoria, recorrência e status. Mudou a data? É só arrastar a conta para o novo dia.
+- **Semana** — tarefas de segunda a domingo, com prioridade e horário. Dá para arrastar entre os dias e copiar a semana anterior.
+- **Atividades** — programas culturais, passeios ao ar livre e momentos em casa, cada um com cor e ícone próprios.
+- **Lembretes por e-mail** — aviso 3 dias antes, no dia e quando vence, sem precisar abrir o app. Cada aviso é enviado uma vez só.
+- **Compartilhar ou não** — cada pessoa escolhe o que fica só para ela e o que a outra também vê.
+- **Temas visuais** — cada morador escolhe o visual do app. Só as cores e as ilustrações mudam. As funções são as mesmas.
 
+## O que muda na rotina
 
+- Menos conta esquecida e menos multa por atraso.
+- Menos mensagem de "você lembrou de pagar?".
+- A semana e os programas combinados num lugar que os dois enxergam.
 
-## 2. Painel de controle (home)
+## Privacidade
 
-- Resumo do dia: atividades de hoje, pagamentos dos próximos 7 dias e pagamentos vencidos, em destaque.
+- Não há cadastro público. O app tem só os dois usuários da casa.
+- Cada registro tem dono. O banco de dados só entrega a cada pessoa os dados dela e os itens marcados como compartilhados.
 
-- Cartão "Lembretes" com 3 níveis: vence hoje, vence em até 3 dias, vencido.
+---
 
-- Atalhos para Pagamentos, Semana e Atividades do mês.
+## Por dentro (para quem é da área)
 
-- Menu inferior no celular.
+| Parte | Como foi feito |
+|---|---|
+| Interface | React + TypeScript, TanStack Start/Router, Tailwind CSS e componentes shadcn/ui |
+| Arrastar e soltar | dnd-kit, funcionando também no toque do celular |
+| Login e banco | Supabase (Auth + Postgres), com segurança por linha (RLS) em todas as tabelas |
+| Lembretes | Rotina diária agendada que envia e-mails pelo Resend e registra cada envio para não repetir |
+| Desenvolvimento | Construído com apoio de IA (Lovable), com revisão e ajustes de regras de acesso |
 
-
-
-## 3. Calendário de pagamentos
-
-- Visão mensal. Cada pagamento tem: nome, valor, vencimento, categoria, recorrência (única, mensal, anual), status (pendente, pago, atrasado) e observação.
-
-- Arrastar e soltar um pagamento para outra data atualiza o vencimento (funcione também no celular).
-
-- Cores por status e total do mês no topo.
-
-
-
-## 4. Agenda semanal
-
-- Grade de segunda a domingo com tarefas por dia, prioridade, horário opcional e marcação de concluída.
-
-- Arrastar tarefas entre dias.
-
-- Botão "copiar semana anterior".
-
-
-
-## 5. Calendário mensal de atividades
-
-Os usuários agendam atividades escolhendo categoria e opção, com campo livre em "Outros":
-
-- Programas culturais: Cinema, Museu, Teatro, Show musical, Outros.
-
-- Ao ar livre: Trilha, Cachoeira, Praia, Acampar, Outros.
-
-- Em casa: Churrasco com banho de mangueira; Jogos interativos (Uno, Banco Imobiliário, quebra-cabeça); Jogos em equipe (baralho, dominó, mímica); Outros.
-
-Cada categoria tem cor e ícone. Cada atividade tem data, horário, local, observação e a opção "compartilhar com o outro usuário".
-
-
-
-## 6. Lembretes por e-mail
-
-- Crie uma tabela "lembretes" com status de envio, para nunca mandar o mesmo aviso duas vezes, e uma tabela de preferências de aviso por usuário.
-
-- Crie uma Edge Function do Supabase que envia e-mails de pagamentos e atividades: 3 dias antes, no dia e quando vencido. Use o Resend para o envio, com a chave guardada como segredo.
-
-- Agende a função para rodar 1 vez por dia (pg_cron), sem precisar abrir o app.
-
-- Não simule envio. Em Configurações, mostre claramente se o e-mail ainda não está conectado.
-
-
-
-## Regras gerais
-
-- Visual limpo, botões grandes, fácil de usar no celular.
-
-- Código simples e organizado, com instruções curtas de configuração no final, incluindo como criar os 2 usuários.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/14d72ded-9fd9-4c38-9e52-7ab6654556e9).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+### Rodar localmente
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+Você vai precisar de um projeto Supabase próprio. Crie as tabelas com o arquivo em `drizzle/migrations` e preencha as variáveis de ambiente com a URL e a chave publicável do seu projeto.
+
+---
+
+Feito por **Tarci Grota** · [TEMPO+](https://tempomais.com.br) · [@tempomais.studio](https://instagram.com/tempomais.studio)
+
+Quer algo parecido para o seu negócio? Fale com a gente pelo site.
